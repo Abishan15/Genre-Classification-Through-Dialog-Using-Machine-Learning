@@ -1,0 +1,38 @@
+# Ignore Python cache files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Ignore model and data files
+*.safetensors
+*.pkl
+*.pt
+*.bin
+*.db
+*.png
+*.json
+*.txt
+*.pth
+
+# Ignore Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# Ignore virtual environments
+venv/
+.env/
+
+# Ignore large model folders
+models/base_model/
+models/fine_tuned/
+
+# Ignore other large or generated files
+*.log
+
+# Ignore node modules (if any)
+node_modules/
+models/fine_tuned/model.safetensors
+models/fine_tuned/checkpoint-60/model.safetensors
+models/fine_tuned/checkpoint-60/optimizer.pt
+models/fine_tuned/checkpoint-75/model.safetensors
+models/fine_tuned/checkpoint-75/optimizer.pt

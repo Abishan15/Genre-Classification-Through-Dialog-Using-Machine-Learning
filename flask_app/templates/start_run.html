@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Start Analysis Run - {{ project.name }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .form-container {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        .form-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 15px 15px 0 0;
+            margin-bottom: 0;
+        }
+        .form-body {
+            background: white;
+            padding: 2rem;
+            border-radius: 0 0 15px 15px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.1);
+        }
+        .btn-submit {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border: none;
+            border-radius: 25px;
+            padding: 0.75rem 2rem;
+            font-weight: 600;
+        }
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        .model-card {
+            border: 2px solid #e9ecef;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .model-card:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .model-card.selected {
+            border-color: #667eea;
+            background-color: #f8f9ff;
+        }
+        .model-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+        .model-features {
+            list-style: none;
+            padding-left: 0;
+        }
+        .model-features li {
+            padding: 0.25rem 0;
+            color: #6c757d;
+        }
+        .model-features li:before {
+            content: "✓ ";
+            color: #28a745;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body class="bg-light">
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-film me-2"></i>
+                Movie Genre Classifier
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="/"><i class="fas fa-home me-1"></i>Home</a>
+                <a class="nav-link" href="/project/{{ project.id }}"><i class="fas fa-arrow-left me-1"></i>Back to Project</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container py-5">
+        <div class="form-container">
+            <div class="form-header text-center">
+                <h2><i class="fas fa-play-circle me-3"></i>Start Analysis Run</h2>
+                <p class="mb-0">Choose an AI model to analyze "{{ project.name }}" project</p>
+            </div>
+            
+            <div class="form-body">
+                {% if error %}
+                <div class="alert alert-danger" role="alert">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    {{ error }}
+                </div>
+                {% endif %}
+
+                <form method="POST" id="runForm">
+                    <input type="hidden" id="selectedModel" name="model_name" value="">
+                    
+                    <div class="mb-4">
+                        <h5 class="mb-3">
+                            <i class="fas fa-brain me-2"></i>Select AI Model
+                        </h5>
+                        <p class="text-muted mb-4">
+                            Choose the AI model that best fits your needs. Each model has different strengths in terms of accuracy, speed, and cost.
+                        </p>
+                        
+                        {% for model in models %}
+                        <div class="model-card" onclick="selectModel('{{ model }}')" id="model-{{ model }}">
+                            <div class="row align-items-center">
+                                <div class="col-md-3 text-center">
+                                    {% if model == 'OpenAI Zero-Shot' %}
+                                        <div class="text-primary model-icon">
+                                            <i class="fas fa-robot"></i>
+                                        </div>
+                                    {% elif model == 'TF-IDF' %}
+                                        <div class="text-success model-icon">
+                                            <i class="fas fa-chart-line"></i>
+                                        </div>
+                                    {% elif model == 'Transformer' %}
+                                        <div class="text-info model-icon">
+                                            <i class="fas fa-microchip"></i>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                <div class="col-md-9">
+                                    <h5 class="mb-2">{{ model }}</h5>
+                                    {% if model == 'OpenAI Zero-Shot' %}
+                                        <ul class="model-features">
+                                            <li>Highest accuracy and understanding</li>
+                                            <li>Best for complex dialogue analysis</li>
+                                            <li>Requires internet connection</li>
+                                            <li>Cost per analysis (API calls)</li>
+                                        </ul>
+                                    {% elif model == 'TF-IDF' %}
+                                        <ul class="model-features">
+                                            <li>Fastest processing speed</li>
+                                            <li>Good for simple text patterns</li>
+                                            <li>Works offline</li>
+                                            <li>No additional costs</li>
+                                        </ul>
+                                    {% elif model == 'Transformer' %}
+                                        <ul class="model-features">
+                                            <li>High accuracy on trained data</li>
+                                            <li>Balanced speed and performance</li>
+                                            <li>Works offline</li>
+                                            <li>No additional costs</li>
+                                        </ul>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="alert alert-info" role="alert">
+                        <h6><i class="fas fa-info-circle me-2"></i>What happens next?</h6>
+                        <ol class="mb-0">
+                            <li>Your selected model will process all lines from your uploaded scripts</li>
+                            <li>Each line will be analyzed for genre classification</li>
+                            <li>Results will include confidence scores for each prediction</li>
+                            <li>You can view results in real-time as processing continues</li>
+                            <li>Download results as CSV for further analysis</li>
+                        </ol>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-submit btn-lg" id="submitBtn" disabled>
+                            <i class="fas fa-play me-2"></i>Start Analysis Run
+                        </button>
+                        <a href="/project/{{ project.id }}" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>Cancel
+                        </a>
+                    </div>
+                </form>
+
+                <hr class="my-4">
+
+                <div class="row text-center">
+                    <div class="col-md-4">
+                        <div class="text-primary mb-2">
+                            <i class="fas fa-clock fa-2x"></i>
+                        </div>
+                        <h6>Processing Time</h6>
+                        <small class="text-muted">Varies by model and script length</small>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="text-success mb-2">
+                            <i class="fas fa-chart-pie fa-2x"></i>
+                        </div>
+                        <h6>Genre Distribution</h6>
+                        <small class="text-muted">See overall genre mix across your script</small>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="text-info mb-2">
+                            <i class="fas fa-download fa-2x"></i>
+                        </div>
+                        <h6>Export Results</h6>
+                        <small class="text-muted">Download CSV for external analysis</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function selectModel(modelName) {
+            // Remove selection from all models
+            document.querySelectorAll('.model-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            
+            // Select the clicked model
+            document.getElementById('model-' + modelName).classList.add('selected');
+            
+            // Update hidden input and enable submit button
+            document.getElementById('selectedModel').value = modelName;
+            document.getElementById('submitBtn').disabled = false;
+            
+            // Update button text
+            document.getElementById('submitBtn').innerHTML = `<i class="fas fa-play me-2"></i>Start ${modelName} Analysis`;
+        }
+
+        // Form validation
+        document.getElementById('runForm').addEventListener('submit', function(e) {
+            const selectedModel = document.getElementById('selectedModel').value;
+            if (!selectedModel) {
+                e.preventDefault();
+                alert('Please select a model before starting the analysis.');
+                return false;
+            }
+        });
+    </script>
+</body>
+</html>
